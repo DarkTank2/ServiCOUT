@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { OptionService, getOptions } from './options.class'
 import { optionPath, optionMethods } from './options.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges } from '../../hooks'
 
 export * from './options.class'
 export * from './options.schema'
@@ -35,34 +35,31 @@ export const option = (app: Application) => {
   app.service(optionPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(optionExternalResolver),
         schemaHooks.resolveResult(optionResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(optionQueryValidator),
         schemaHooks.resolveQuery(optionQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(optionDataValidator),
         schemaHooks.resolveData(optionDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(optionPatchValidator),
         schemaHooks.resolveData(optionPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin']),
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -72,7 +69,7 @@ export const option = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[optionPath] = 3
+    publishMatrix[optionPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

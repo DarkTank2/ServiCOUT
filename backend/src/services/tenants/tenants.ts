@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { TenantService, getOptions } from './tenants.class'
 import { tenantPath, tenantMethods } from './tenants.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges, queryAllowedDataByTenant } from '../../hooks'
 
 export * from './tenants.class'
 export * from './tenants.schema'
@@ -35,33 +35,31 @@ export const tenant = (app: Application) => {
   app.service(tenantPath).hooks({
     around: {
       all: [
+        authenticate('jwt'),
         schemaHooks.resolveExternal(tenantExternalResolver),
         schemaHooks.resolveResult(tenantResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(tenantQueryValidator),
         schemaHooks.resolveQuery(tenantQueryResolver)
       ],
-      find: [],
-      get: [],
+      find: [queryAllowedDataByTenant('id')],
+      get: [queryAllowedDataByTenant('id')],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(tenantDataValidator),
         schemaHooks.resolveData(tenantDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(tenantPatchValidator),
         schemaHooks.resolveData(tenantPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin']),
-      ]
+      remove: []
     },
     after: {
       all: []

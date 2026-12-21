@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { ItemsHaveOptionsService, getOptions } from './items-have-options.class'
 import { itemsHaveOptionsPath, itemsHaveOptionsMethods } from './items-have-options.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges } from '../../hooks'
 
 export * from './items-have-options.class'
 export * from './items-have-options.schema'
@@ -35,34 +35,31 @@ export const itemsHaveOptions = (app: Application) => {
   app.service(itemsHaveOptionsPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(itemsHaveOptionsExternalResolver),
         schemaHooks.resolveResult(itemsHaveOptionsResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(itemsHaveOptionsQueryValidator),
         schemaHooks.resolveQuery(itemsHaveOptionsQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(itemsHaveOptionsDataValidator),
         schemaHooks.resolveData(itemsHaveOptionsDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(itemsHaveOptionsPatchValidator),
         schemaHooks.resolveData(itemsHaveOptionsPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -72,7 +69,7 @@ export const itemsHaveOptions = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[itemsHaveOptionsPath] = 3
+    publishMatrix[itemsHaveOptionsPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

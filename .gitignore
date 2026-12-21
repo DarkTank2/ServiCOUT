@@ -132,3 +132,4 @@ dist
 
 lib
 pgdata
+.vscode/

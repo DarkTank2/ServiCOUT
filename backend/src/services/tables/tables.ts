@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { TablesService, getOptions } from './tables.class'
 import { tablesPath, tablesMethods } from './tables.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges } from '../../hooks'
 
 export * from './tables.class'
 export * from './tables.schema'
@@ -35,33 +35,31 @@ export const tables = (app: Application) => {
   app.service(tablesPath).hooks({
     around: {
       all: [
+        authenticate('jwt'),
         schemaHooks.resolveExternal(tablesExternalResolver),
         schemaHooks.resolveResult(tablesResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(tablesQueryValidator),
         schemaHooks.resolveQuery(tablesQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(tablesDataValidator),
         schemaHooks.resolveData(tablesDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(tablesPatchValidator),
         schemaHooks.resolveData(tablesPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -71,7 +69,7 @@ export const tables = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[tablesPath] = 3
+    publishMatrix[tablesPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

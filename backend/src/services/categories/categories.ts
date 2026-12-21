@@ -17,7 +17,8 @@ import {
 import type { Application, HookContext } from '../../declarations'
 import { CategoriesService, getOptions } from './categories.class'
 import { categoriesPath, categoriesMethods } from './categories.shared'
-import { allowUserRole, denyUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges, queryAllowedDataByTenant } from '../../hooks'
+import { crudAllowedDataByTenant } from '../../hooks/crud-allowed-data-by-tenant'
 
 export * from './categories.class'
 export * from './categories.schema'
@@ -44,34 +45,33 @@ export const categories = (app: Application) => {
   app.service(categoriesPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(categoriesExternalResolver),
         schemaHooks.resolveResult(categoriesResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
+        queryAllowedDataByTenant(),
+        crudAllowedDataByTenant(),
         schemaHooks.validateQuery(categoriesQueryValidator),
         schemaHooks.resolveQuery(categoriesQueryResolver)
       ],
       find: [addCategoryFilter],
       get: [addCategoryFilter],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(categoriesDataValidator),
         schemaHooks.resolveData(categoriesDataResolver)
       ],
       patch: [
-        denyUserRole(['user']),
         schemaHooks.validateData(categoriesPatchValidator),
         schemaHooks.resolveData(categoriesPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -81,7 +81,7 @@ export const categories = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-  publishMatrix[categoriesPath] = 3
+  publishMatrix[categoriesPath] = 'user'
   app.set('publishMatrix', publishMatrix)
 }
 

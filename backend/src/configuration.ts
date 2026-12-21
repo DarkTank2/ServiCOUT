@@ -2,6 +2,10 @@ import { Type, getValidator, defaultAppConfiguration } from '@feathersjs/typebox
 import type { Static } from '@feathersjs/typebox'
 
 import { dataValidator } from './validators'
+import { ServiceTypes } from './declarations'
+import { RolesLiterals } from './services/roles/roles.shared'
+
+type PublishMatrix = { [n in keyof ServiceTypes]: RolesLiterals }
 
 export const configurationSchema = Type.Intersect([
   defaultAppConfiguration,
@@ -9,7 +13,7 @@ export const configurationSchema = Type.Intersect([
     host: Type.String(),
     port: Type.Number(),
     public: Type.String(),
-    publishMatrix: Type.Any()
+    publishMatrix: Type.Unsafe<PublishMatrix>()
   })
 ])
 

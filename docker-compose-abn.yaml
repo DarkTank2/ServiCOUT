@@ -1,0 +1,53 @@
+name: 'servicout abn'
+services:
+  postgres:
+    image: postgres:13-alpine
+    container_name: servicout_db_abn
+    environment:
+      POSTGRES_USER: "scoutadmin"
+      POSTGRES_PASSWORD: "DB4ScoutServiceProgram"
+      POSTGRES_DB: "main"
+    ports:
+      - 5432:5432
+    # volumes:
+    #   - ./pgdata/abn:/var/lib/postgresql/data
+
+
+
+  # scout-proxy:
+  #   image: traefik:v3.8.0-rc.3
+  #   container_name: traefik
+  #   restart: unless-stopped
+  #   security_opt:
+  #     - no-new-privileges:true
+  #   ports:
+  #     - 80:80
+  #     - 8080:8080
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - ./traefik.yaml:/etc/traefik/traefik.yaml
+  #     - ./traefik-fileprovider.yaml:/etc/traefik/traefik-fileprovider.yaml
+
+  # backend:
+  #   image: servicout_backend:1.0.1
+  #   container_name: backend
+  #   user: "node"
+  #   working_dir: /home/node/app
+  #   environment:
+  #     DBCREDENTIALS: "postgres://scoutadmin:DB4ScoutServiceProgram@servicout_db_dev:5432/main"
+  #     PORT: 3030
+  #     EMAIL: "email"
+  #     PASSWORD: "password"
+  #   ports:
+  #      - 3030:3030
+  #   command: "npm run start"
+  #   depends_on:
+  #     - postgres
+
+  # mobile:
+  #   image: servicout-mobile:1.0.7
+  #   container_name: mobile
+
+  # stationary:
+  #   image: servicout-stationary:1.0.7
+  #   container_name: stationary

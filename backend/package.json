@@ -37,16 +37,17 @@
   ],
   "main": "lib/client",
   "scripts": {
-    "dev": "nodemon -x ts-node src/index.ts",
+    "dev": "cross-env NODE_ENV=development nodemon -x ts-node src/index.ts",
     "compile": "shx rm -rf lib/ && tsc",
-    "start": "knex migrate:latest && node lib/",
+    "start": "npm run migrate && node lib/",
     "prettier": "npx prettier \"**/*.ts\" --write",
-    "mocha": "cross-env NODE_ENV=test mocha test/ --require ts-node/register --recursive --extension .ts --exit",
-    "test": "cross-env NODE_ENV=test npm run migrate && npm run mocha",
+    "mocha": "cross-env EMAIL=admin PASSWORD=password TENANT_ID=pfg_36 mocha 'test/**/*.ts' --require ts-node/register --recursive --extension .ts --exit",
+    "test": "npm run test:prescript && cross-env NODE_ENV=test npm run migrate && cross-env NODE_ENV=test npm run mocha",
+    "test:prescript": "docker compose -f ../docker-compose-abn.yaml down && docker compose -f ../docker-compose-abn.yaml up -d --build",
     "bundle:client": "npm run compile && npm pack --pack-destination ./public",
-    "migrate": "knex migrate:latest",
+    "migrate": "knex migrate:latest && cross-env EMAIL=admin PASSWORD=password TENANT_ID=pfg_36 knex seed:run",
     "migrate:make": "knex migrate:make",
-    "full:dev": "cross-env EMAIL=email PASSWORD=password npm run migrate && npm run dev"
+    "full:dev": "npm run migrate && npm run dev"
   },
   "dependencies": {
     "@feathersjs/adapter-commons": "^5.0.11",
@@ -71,7 +72,7 @@
   "devDependencies": {
     "@feathersjs/cli": "^5.0.11",
     "@feathersjs/rest-client": "^5.0.11",
-    "@types/mocha": "^10.0.2",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^20.8.4",
     "axios": "^1.5.1",
     "cross-env": "^7.0.3",

@@ -1,0 +1,20 @@
+api:
+  insecure: true
+
+log:
+ level: DEBUG
+
+accesslog: true
+
+metrics:
+  prometheus: true
+
+entryPoints:
+  web:
+   address: ":80"
+
+providers:
+  precedence:
+    - file
+  file:
+    filename: /etc/traefik/traefik-fileprovider.yaml

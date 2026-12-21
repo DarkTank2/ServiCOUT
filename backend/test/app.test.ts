@@ -19,8 +19,8 @@ describe('Feathers application tests', () => {
   })
 
   it('starts and shows the index page', async () => {
-    const { data } = await axios.get<string>(appUrl)
-
+    const { data } = await axios.get<string>(appUrl+'/')
+    
     assert.ok(data.indexOf('<html lang="en">') !== -1)
   })
 

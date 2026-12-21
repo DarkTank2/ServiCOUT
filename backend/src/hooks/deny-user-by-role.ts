@@ -4,7 +4,7 @@ import type { HookContext } from '../declarations'
 import type { Roles } from '../client'
 import { logger } from '../logger'
 
-export const denyUserRole = (roleNames: Array<String>) => {
+export const denyUserByRole = (roleNames: Array<String>) => {
   return async (context: HookContext) => {
     let role = context.params.user.role as Roles
     if (roleNames.includes(role.name)) {

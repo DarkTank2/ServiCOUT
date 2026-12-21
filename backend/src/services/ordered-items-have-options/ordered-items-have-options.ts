@@ -17,6 +17,8 @@ import {
 import type { Application } from '../../declarations'
 import { OrderedItemHasOptionService, getOptions } from './ordered-items-have-options.class'
 import { orderedItemHasOptionPath, orderedItemHasOptionMethods } from './ordered-items-have-options.shared'
+import { authenticate } from '@feathersjs/authentication'
+import { grantBasicAccess } from '../../hooks'
 
 export * from './ordered-items-have-options.class'
 export * from './ordered-items-have-options.schema'
@@ -34,13 +36,14 @@ export const orderedItemHasOption = (app: Application) => {
   app.service(orderedItemHasOptionPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(orderedItemHasOptionExternalResolver),
         schemaHooks.resolveResult(orderedItemHasOptionResolver)
       ]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(orderedItemHasOptionQueryValidator),
         schemaHooks.resolveQuery(orderedItemHasOptionQueryResolver)
       ],

@@ -4,7 +4,7 @@ import { createClient } from 'backend'
 import pinia from './stores/index'
 import rest from '@feathersjs/rest-client'
 
-const host = import.meta.env.VITE_CONNECTION_TARGET || `${window.location.origin}`
+const host = import.meta.env.VITE_CONNECTION_TARGET || `${window.location.origin}/api`
 const fetch = globalThis.fetch.bind(globalThis)
 
 export const feathersClient = createClient(rest(host).fetch(fetch), { storage: globalThis.localStorage })

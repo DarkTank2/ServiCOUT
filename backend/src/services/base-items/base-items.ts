@@ -17,7 +17,8 @@ import {
 import type { Application } from '../../declarations'
 import { BaseItemsService, getOptions } from './base-items.class'
 import { baseItemsPath, baseItemsMethods } from './base-items.shared'
-import { allowUserRole, denyUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges, queryAllowedDataByTenant } from '../../hooks'
+import { crudAllowedDataByTenant } from '../../hooks/crud-allowed-data-by-tenant'
 
 export * from './base-items.class'
 export * from './base-items.schema'
@@ -35,34 +36,33 @@ export const baseItems = (app: Application) => {
   app.service(baseItemsPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(baseItemsExternalResolver),
         schemaHooks.resolveResult(baseItemsResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
+        queryAllowedDataByTenant(),
+        crudAllowedDataByTenant(),
         schemaHooks.validateQuery(baseItemsQueryValidator),
         schemaHooks.resolveQuery(baseItemsQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(baseItemsDataValidator),
         schemaHooks.resolveData(baseItemsDataResolver)
       ],
       patch: [
-        denyUserRole(['user']),
         schemaHooks.validateData(baseItemsPatchValidator),
         schemaHooks.resolveData(baseItemsPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -72,7 +72,7 @@ export const baseItems = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-  publishMatrix[baseItemsPath] = 3
+  publishMatrix[baseItemsPath] = 'user'
   app.set('publishMatrix', publishMatrix)
 }
 

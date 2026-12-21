@@ -7,6 +7,8 @@ export type { Roles, RolesData, RolesPatch, RolesQuery }
 
 export type RolesClientService = Pick<RolesService<Params<RolesQuery>>, (typeof rolesMethods)[number]>
 
+export type RolesLiterals = 'tenant-admin' | 'admin' | 'stationary' | 'user'
+
 export const rolesPath = 'roles'
 
 export const rolesMethods = ['find', 'get', 'create', 'patch', 'remove'] as const

@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { SizesService, getOptions } from './sizes.class'
 import { sizesPath, sizesMethods } from './sizes.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges } from '../../hooks'
 
 export * from './sizes.class'
 export * from './sizes.schema'
@@ -35,33 +35,31 @@ export const sizes = (app: Application) => {
   app.service(sizesPath).hooks({
     around: {
       all: [
+        authenticate('jwt'),
         schemaHooks.resolveExternal(sizesExternalResolver),
         schemaHooks.resolveResult(sizesResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(sizesQueryValidator),
         schemaHooks.resolveQuery(sizesQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(sizesDataValidator),
         schemaHooks.resolveData(sizesDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(sizesPatchValidator),
         schemaHooks.resolveData(sizesPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin']),
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -71,7 +69,7 @@ export const sizes = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[sizesPath] = 3
+    publishMatrix[sizesPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

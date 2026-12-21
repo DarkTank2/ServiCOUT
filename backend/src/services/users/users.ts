@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { UserService, getOptions } from './users.class'
 import { userPath, userMethods } from './users.shared'
-import { allowUserRole } from '../../hooks/allow-user-role'
+import { grantBasicAccess, queryAllowedDataByTenant, crudAllowedDataByTenant } from '../../hooks'
 
 export * from './users.class'
 export * from './users.schema'
@@ -36,6 +36,7 @@ export const users = (app: Application) => {
     around: {
       all: [
         authenticate('jwt'),
+        // async (context: HookContext, next: NextFunction) => {console.log(JSON.stringify(context.params.user)); await next() },
         schemaHooks.resolveExternal(userExternalResolver),
         schemaHooks.resolveResult(userResolver)
     ],
@@ -48,13 +49,16 @@ export const users = (app: Application) => {
     },
     before: {
       all: [
+        // executeHookOnCondition((context: HookContext) => !!context.params.provider, grantBasicAccess()),
+        grantBasicAccess(),
+        queryAllowedDataByTenant(),
+        crudAllowedDataByTenant(),
         schemaHooks.validateQuery(userQueryValidator),
         schemaHooks.resolveQuery(userQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(userDataValidator),
         schemaHooks.resolveData(userDataResolver)
       ],

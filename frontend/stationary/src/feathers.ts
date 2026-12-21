@@ -6,7 +6,8 @@ import socketio from '@feathersjs/socketio-client'
 import io from 'socket.io-client'
 
 const host = import.meta.env.VITE_CONNECTION_TARGET || `${window.location.origin}`
-const socket = io(host, { transports: ['websocket'] })
+// send request to path /api, currently api is beeing strippen by the traefik
+const socket = io(host, { transports: ['websocket'], path: '/api/socket.io' })
 
 export const feathersClient = createClient(socketio(socket), { storage: globalThis.localStorage })
 

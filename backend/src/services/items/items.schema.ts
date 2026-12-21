@@ -15,7 +15,8 @@ export const itemsSchema = Type.Object(
     default: Type.Boolean(),
     baseItemId: Type.Integer(),
     sizeId: Type.Optional(Type.Integer()),
-    flavourId: Type.Optional(Type.Integer())
+    flavourId: Type.Optional(Type.Integer()),
+    tenantId: Type.Integer()
   },
   { $id: 'Items', additionalProperties: false }
 )
@@ -26,7 +27,7 @@ export const itemsResolver = resolve<Items, HookContext<ItemsService>>({})
 export const itemsExternalResolver = resolve<Items, HookContext<ItemsService>>({})
 
 // Schema for creating new entries
-export const itemsDataSchema = Type.Pick(itemsSchema, ['price', 'default', 'baseItemId', 'sizeId', 'flavourId'], {
+export const itemsDataSchema = Type.Pick(itemsSchema, ['price', 'default', 'baseItemId', 'sizeId', 'flavourId', 'tenantId'], {
   $id: 'ItemsData'
 })
 export type ItemsData = Static<typeof itemsDataSchema>
@@ -42,7 +43,7 @@ export const itemsPatchValidator = getValidator(itemsPatchSchema, dataValidator)
 export const itemsPatchResolver = resolve<Items, HookContext<ItemsService>>({})
 
 // Schema for allowed query properties
-export const itemsQueryProperties = Type.Pick(itemsSchema, ['id', 'price', 'default', 'baseItemId', 'sizeId', 'flavourId'])
+export const itemsQueryProperties = Type.Pick(itemsSchema, ['id', 'price', 'default', 'baseItemId', 'sizeId', 'flavourId', 'tenantId'])
 export const itemsQuerySchema = Type.Intersect(
   [
     querySyntax(itemsQueryProperties),

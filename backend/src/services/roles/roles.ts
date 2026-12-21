@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { RolesService, getOptions } from './roles.class'
 import { rolesPath, rolesMethods } from './roles.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges } from '../../hooks'
 
 export * from './roles.class'
 export * from './roles.schema'
@@ -35,33 +35,31 @@ export const roles = (app: Application) => {
   app.service(rolesPath).hooks({
     around: {
       all: [
+        authenticate('jwt'),
         schemaHooks.resolveExternal(rolesExternalResolver),
         schemaHooks.resolveResult(rolesResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(rolesQueryValidator),
         schemaHooks.resolveQuery(rolesQueryResolver)
       ],
       find: [],
       get: [],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(rolesDataValidator),
         schemaHooks.resolveData(rolesDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(rolesPatchValidator),
         schemaHooks.resolveData(rolesPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []

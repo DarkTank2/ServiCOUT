@@ -22,7 +22,7 @@ import { dataLogsPath, dataLogsMethods } from './data-logs.shared'
 export * from './data-logs.class'
 export * from './data-logs.schema'
 
-import { allowUserRole } from '../../hooks'
+import { grantBasicAccess, queryAllowedDataByTenant } from '../../hooks'
 
 // A configure function that registers the service and its hooks via `app.configure`
 export const dataLogs = (app: Application) => {
@@ -37,19 +37,21 @@ export const dataLogs = (app: Application) => {
   app.service(dataLogsPath).hooks({
     around: {
       all: [
+        authenticate('jwt'),
         schemaHooks.resolveExternal(dataLogsExternalResolver),
         schemaHooks.resolveResult(dataLogsResolver)
       ],
-      find: [authenticate('jwt'),],
-      get: [authenticate('jwt'),]
+      find: [],
+      get: []
     },
     before: {
       all: [
+        queryAllowedDataByTenant(),
         schemaHooks.validateQuery(dataLogsQueryValidator),
         schemaHooks.resolveQuery(dataLogsQueryResolver)
       ],
-      find: [allowUserRole(['admin']),],
-      get: [allowUserRole(['admin']),],
+      find: [grantBasicAccess()],
+      get: [grantBasicAccess()],
       create: [
         disallow('external'),
         schemaHooks.validateData(dataLogsDataValidator),
@@ -60,7 +62,9 @@ export const dataLogs = (app: Application) => {
         schemaHooks.validateData(dataLogsPatchValidator),
         schemaHooks.resolveData(dataLogsPatchResolver)
       ],
-      remove: [disallow('external'),]
+      remove: [
+        disallow('external'),
+      ]
     },
     after: {
       all: []

@@ -1,0 +1,44 @@
+http:
+  middlewares:
+    remove-stationary-prefix:
+      stripPrefix:
+        prefixes:
+          - "/stationary"
+    remove-api-prefix:
+      stripPrefix:
+        prefixes:
+          - "/api"
+  routers:
+    BackendRouter:
+      entryPoints:
+        - web
+      rule: "PathPrefix(`/api/`) || PathPrefix(`/ws`)"
+      service: BackendService
+      middlewares:
+        - remove-api-prefix
+    StationaryRouter:
+      entryPoints:
+        - web
+      rule: "PathPrefix(`/stationary/`)"
+      service: StationaryService
+      middlewares:
+        - remove-stationary-prefix
+    FrontendRouter:
+      entryPoints:
+        - web
+      rule: "PathPrefix(`/`)"
+      service: FrontendService
+
+  services:
+    BackendService:
+      loadBalancer:
+        servers:
+          - url: "http://backend:3030"
+    FrontendService:
+      loadBalancer:
+        servers:
+          - url: "http://mobile:8080"
+    StationaryService:
+      loadBalancer:
+        servers:
+          - url: "http://stationary:8080"

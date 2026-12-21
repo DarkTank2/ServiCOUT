@@ -17,7 +17,7 @@ import {
 import type { Application } from '../../declarations'
 import { ItemsService, getOptions } from './items.class'
 import { itemsPath, itemsMethods } from './items.shared'
-import { allowUserRole, logDataChanges } from '../../hooks'
+import { grantBasicAccess, logDataChanges, queryAllowedDataByTenant } from '../../hooks'
 
 export * from './items.class'
 export * from './items.schema'
@@ -35,34 +35,31 @@ export const items = (app: Application) => {
   app.service(itemsPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(itemsExternalResolver),
         schemaHooks.resolveResult(itemsResolver)
       ],
-      create: [authenticate('jwt'), logDataChanges()],
-      patch: [authenticate('jwt'), logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      create: [logDataChanges()],
+      patch: [logDataChanges()],
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(itemsQueryValidator),
         schemaHooks.resolveQuery(itemsQueryResolver)
       ],
-      find: [],
-      get: [],
+      find: [queryAllowedDataByTenant()],
+      get: [queryAllowedDataByTenant()],
       create: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(itemsDataValidator),
         schemaHooks.resolveData(itemsDataResolver)
       ],
       patch: [
-        allowUserRole(['admin']),
         schemaHooks.validateData(itemsPatchValidator),
         schemaHooks.resolveData(itemsPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin'])
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -72,7 +69,7 @@ export const items = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[itemsPath] = 3
+    publishMatrix[itemsPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

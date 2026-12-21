@@ -17,7 +17,7 @@ export const channels = (app: Application) => {
   })
 
   app.on('login', (authResult: AuthenticationResult, { connection }: Params) => {
-    console.log(JSON.stringify(authResult))// connection can be undefined if there is no
+    // console.log(JSON.stringify(authResult))// connection can be undefined if there is no
     // real-time connection, e.g. when logging in via REST
     if (!connection) return
     
@@ -33,8 +33,8 @@ export const channels = (app: Application) => {
   // eslint-disable-next-line no-unused-vars
   app.publish(async (data: any, context: HookContext) => {
     let publishMatrix = app.get('publishMatrix')
-    let publishRole = publishMatrix[context.path]
     const allRoles = await context.app.service('roles').find({ query: {}, paginate: false })
+    let publishRole = allRoles.find(role => role.name === publishMatrix[context.path])
     let rawChannels: Array<{ tenant: Tenant, roles: Array<Roles> }> = []
     const { tenantId } = data
     if (!tenantId) {
@@ -49,7 +49,8 @@ export const channels = (app: Application) => {
       // for parent-tenants publish only to admin-roles
       let tenant = await context.app.service('tenants').get(tenantId)
       let parentTenants = await getAllParentTenants(tenant, context)
-      rawChannels.push({ tenant, roles: allRoles.filter(role => role.id <= (publishRole || 1)) })
+      // defualt: publish all data to admins and tenant admins
+      rawChannels.push({ tenant, roles: allRoles.filter(role => role.id <= (publishRole.id || 2)) })
       parentTenants.forEach(tenant => rawChannels.push({ tenant, roles: allRoles.filter(({ id }) => id === 1) }))
     }
     logger.debug(`Publishing data for service "${context.path}" and method "${context.method}" to following channels:`)

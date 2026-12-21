@@ -20,7 +20,7 @@ import { OrderedItemsService, getOptions } from './ordered-items.class'
 import { orderedItemsPath, orderedItemsMethods } from './ordered-items.shared'
 import { logger } from '../../logger'
 import { authenticate } from '@feathersjs/authentication'
-import { allowUserRole, logUser, logDataChanges } from '../../hooks'
+import { logUser, logDataChanges, grantBasicAccess, queryAllowedDataByTenant } from '../../hooks'
 
 export * from './ordered-items.class'
 export * from './ordered-items.schema'
@@ -118,22 +118,23 @@ export const orderedItems = (app: Application) => {
   app.service(orderedItemsPath).hooks({
     around: {
       all: [
-        // authenticate('jwt'),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(orderedItemsExternalResolver),
         schemaHooks.resolveResult(orderedItemsResolver)
       ],
       create: [createOrder, logDataChanges()],
       update: [updateOrder, logDataChanges()],
       patch: [updateOrder, logDataChanges()],
-      remove: [authenticate('jwt'), logDataChanges()]
+      remove: [logDataChanges()]
     },
     before: {
       all: [
+        grantBasicAccess(),
         schemaHooks.validateQuery(orderedItemsQueryValidator),
         schemaHooks.resolveQuery(orderedItemsQueryResolver)
       ],
-      find: [],
-      get: [],
+      find: [queryAllowedDataByTenant()],
+      get: [queryAllowedDataByTenant()],
       create: [
         logUser,
         schemaHooks.validateData(orderedItemsDataValidator),
@@ -143,9 +144,7 @@ export const orderedItems = (app: Application) => {
         schemaHooks.validateData(orderedItemsPatchValidator),
         schemaHooks.resolveData(orderedItemsPatchResolver)
       ],
-      remove: [
-        allowUserRole(['admin']),
-      ]
+      remove: []
     },
     after: {
       all: []
@@ -155,7 +154,7 @@ export const orderedItems = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[orderedItemsPath] = 3
+    publishMatrix[orderedItemsPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

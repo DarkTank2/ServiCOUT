@@ -18,7 +18,8 @@ import type { Application } from '../../declarations'
 import { OrdersService, getOptions } from './orders.class'
 import { ordersPath, ordersMethods } from './orders.shared'
 
-import { logUser, logDataChanges } from '../../hooks'
+import { logUser, logDataChanges, grantBasicAccess, queryAllowedDataByTenant } from '../../hooks'
+import { authenticate } from '@feathersjs/authentication'
 
 export * from './orders.class'
 export * from './orders.schema'
@@ -36,7 +37,7 @@ export const orders = (app: Application) => {
   app.service(ordersPath).hooks({
     around: {
       all: [
-        // authentcate('jwt),
+        authenticate('jwt'),
         schemaHooks.resolveExternal(ordersExternalResolver),
         schemaHooks.resolveResult(ordersResolver)
       ],
@@ -45,9 +46,9 @@ export const orders = (app: Application) => {
       remove: [logDataChanges()]
     },
     before: {
-      all: [schemaHooks.validateQuery(ordersQueryValidator), schemaHooks.resolveQuery(ordersQueryResolver)],
-      find: [],
-      get: [],
+      all: [grantBasicAccess(),schemaHooks.validateQuery(ordersQueryValidator), schemaHooks.resolveQuery(ordersQueryResolver)],
+      find: [queryAllowedDataByTenant()],
+      get: [queryAllowedDataByTenant()],
       create: [schemaHooks.validateData(ordersDataValidator), schemaHooks.resolveData(ordersDataResolver)],
       patch: [schemaHooks.validateData(ordersPatchValidator), schemaHooks.resolveData(ordersPatchResolver)],
       remove: []
@@ -61,7 +62,7 @@ export const orders = (app: Application) => {
     }
   })
   let publishMatrix = app.get('publishMatrix')
-    publishMatrix[ordersPath] = 3
+    publishMatrix[ordersPath] = 'user'
     app.set('publishMatrix', publishMatrix)
 }
 

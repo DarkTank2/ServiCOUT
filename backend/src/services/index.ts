@@ -1,3 +1,4 @@
+import { temporaryAuthentication } from './temporary-authentication/temporary-authentication'
 import { dataLogs } from './data-logs/data-logs'
 import { orders } from './orders/orders'
 import { roles } from './roles/roles'
@@ -17,6 +18,7 @@ import { users } from './users/users'
 import type { Application } from '../declarations'
 
 export const services = (app: Application) => {
+  app.configure(temporaryAuthentication)
   app.configure(dataLogs)
   app.configure(orders)
   app.configure(roles)

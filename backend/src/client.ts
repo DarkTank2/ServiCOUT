@@ -4,6 +4,14 @@ import type { TransportConnection, Application } from '@feathersjs/feathers'
 import authenticationClient from '@feathersjs/authentication-client'
 import type { AuthenticationClientOptions } from '@feathersjs/authentication-client'
 
+import { temporaryAuthenticationClient } from './services/temporary-authentication/temporary-authentication.shared'
+export type {
+  TemporaryAuthentication,
+  TemporaryAuthenticationData,
+  TemporaryAuthenticationQuery,
+  TemporaryAuthenticationPatch
+} from './services/temporary-authentication/temporary-authentication.shared'
+
 import { dataLogsClient } from './services/data-logs/data-logs.shared'
 export type {
   DataLogs,
@@ -125,5 +133,6 @@ export const createClient = <Configuration = any,>(
   client.configure(rolesClient)
   client.configure(ordersClient)
   client.configure(dataLogsClient)
+  client.configure(temporaryAuthenticationClient)
   return client
 }

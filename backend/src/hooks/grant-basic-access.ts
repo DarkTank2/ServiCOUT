@@ -117,6 +117,13 @@ const authorizationMatrix: AuthorizationMatrix = {
         'create': [tenantAdmin, admin],
         'patch': [tenantAdmin, admin, stationary, user],
         'remove': [tenantAdmin, admin]
+    },
+    'temporary-authentication': {
+        'find': [],
+        'get': [],
+        'create': [tenantAdmin, admin],
+        'patch': [],
+        'remove': []
     }
 }
 
@@ -139,5 +146,11 @@ export const grantBasicAccess = () => {
             logger.info(`User "${context.params.user.id}/${context.params.user.email}" cannot access ressource "${context.method}/${context.path}" due to missing access-rights!`)
             throw new Forbidden(`Not authorized to access this ressource!`)
         }
+        // on normal ressource, temporary token is forbidden
+        if (context.params.authentication.payload.type === 'temporary' && !(context.path === 'users' && context.method === 'create')) {
+            logger.info(`Ressource "${context.method}/${context.path}" cannot be accessed with temporary token (from user "${context.params.user.id}")!`)
+            throw new Forbidden(`Not authorized to access this ressource!`)
+        }
+        // only on user-creation it is allowed
     }
 }

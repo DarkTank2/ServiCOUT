@@ -59,13 +59,13 @@ async function updateOrder(context: HookContext, next: NextFunction) {
     const allFinished = allOtherOrderedItems.every(({ open }) => open === 0) && (data.open === 0)
     try {
       await next()
-      if (allFinished && order.finished !== true) {
+      if (allFinished && order.orderStateId < 2) {
         // all are finished but order indicates it is not finished
-        await context.app.service('orders').patch(original.orderId, { finished: true })
+        await context.app.service('orders').patch(original.orderId, { orderStateId: 2 })
         // console.log(`Setting order #${order.id} to finished = true`)
-      } else if (!allFinished && order.finished !== false) {
+      } else if (!allFinished && order.orderStateId >= 2) {
         // not all are finished but the order is already indicated to be finished
-        await context.app.service('orders').patch(original.orderId, { finished: false })
+        await context.app.service('orders').patch(original.orderId, { orderStateId: 1 })
         // console.log(`Setting order #${order.id} to finished = false`)
       }
     } catch (e) {
@@ -90,13 +90,13 @@ async function createOrder(context: HookContext, next: NextFunction) {
   const allFinished = orderedItems.every(({ open }) => open === 0) && (data.open === 0)
   try {
     await next()
-    if (allFinished && order.finished !== true) {
+    if (allFinished && order.orderStateId < 2) {
       // all are finished but order indicates it is not finished
-      await context.app.service('orders').patch(data.orderId, { finished: true })
+      await context.app.service('orders').patch(data.orderId, { orderStateId: 2 })
       // console.log(`Setting order #${order.id} to finished = true`)
-    } else if (!allFinished && order.finished !== false) {
+    } else if (!allFinished && order.orderStateId >= 2) {
       // not all are finished but the order is already indicated to be finished
-      await context.app.service('orders').patch(data.orderId, { finished: false })
+      await context.app.service('orders').patch(data.orderId, { orderStateId: 1 })
       // console.log(`Setting order #${order.id} to finished = false`)
     }
   } catch (e) {

@@ -124,6 +124,27 @@ const authorizationMatrix: AuthorizationMatrix = {
         'create': [tenantAdmin, admin],
         'patch': [],
         'remove': []
+    },
+    'menus-have-items': {
+        'find': [tenantAdmin, admin, stationary, user],
+        'get': [tenantAdmin, admin, stationary, user],
+        'create': [tenantAdmin, admin],
+        'patch': [tenantAdmin, admin],
+        'remove': [tenantAdmin, admin]
+    },
+    menus: {
+        'find': [tenantAdmin, admin, stationary, user],
+        'get': [tenantAdmin, admin, stationary, user],
+        'create': [tenantAdmin, admin],
+        'patch': [tenantAdmin, admin],
+        'remove': [tenantAdmin, admin]
+    },
+    'order-states': {
+        'find': [tenantAdmin, admin, stationary, user],
+        'get': [tenantAdmin, admin, stationary, user],
+        'create': [tenantAdmin, admin],
+        'patch': [tenantAdmin, admin],
+        'remove': [tenantAdmin, admin]
     }
 }
 

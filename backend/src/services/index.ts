@@ -1,3 +1,6 @@
+import { orderStates } from './order-states/order-states'
+import { menusHaveItems } from './menus-have-items/menus-have-items'
+import { menus } from './menus/menus'
 import { temporaryAuthentication } from './temporary-authentication/temporary-authentication'
 import { dataLogs } from './data-logs/data-logs'
 import { orders } from './orders/orders'
@@ -18,6 +21,9 @@ import { users } from './users/users'
 import type { Application } from '../declarations'
 
 export const services = (app: Application) => {
+  app.configure(orderStates)
+  app.configure(menusHaveItems)
+  app.configure(menus)
   app.configure(temporaryAuthentication)
   app.configure(dataLogs)
   app.configure(orders)

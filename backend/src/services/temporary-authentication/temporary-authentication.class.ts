@@ -73,6 +73,7 @@ export class TemporaryAuthenticationService<
 
     return {
       accessToken,
+      tenantId: data.tenantId,
       authentication: {
         payload: jsonwebtoken.decode(accessToken)
       }

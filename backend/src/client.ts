@@ -4,6 +4,25 @@ import type { TransportConnection, Application } from '@feathersjs/feathers'
 import authenticationClient from '@feathersjs/authentication-client'
 import type { AuthenticationClientOptions } from '@feathersjs/authentication-client'
 
+import { orderStatesClient } from './services/order-states/order-states.shared'
+export type {
+  OrderStates,
+  OrderStatesData,
+  OrderStatesQuery,
+  OrderStatesPatch
+} from './services/order-states/order-states.shared'
+
+import { menusHaveItemsClient } from './services/menus-have-items/menus-have-items.shared'
+export type {
+  MenusHaveItems,
+  MenusHaveItemsData,
+  MenusHaveItemsQuery,
+  MenusHaveItemsPatch
+} from './services/menus-have-items/menus-have-items.shared'
+
+import { menusClient } from './services/menus/menus.shared'
+export type { Menus, MenusData, MenusQuery, MenusPatch } from './services/menus/menus.shared'
+
 import { temporaryAuthenticationClient } from './services/temporary-authentication/temporary-authentication.shared'
 export type {
   TemporaryAuthentication,
@@ -134,5 +153,8 @@ export const createClient = <Configuration = any,>(
   client.configure(ordersClient)
   client.configure(dataLogsClient)
   client.configure(temporaryAuthenticationClient)
+  client.configure(menusClient)
+  client.configure(menusHaveItemsClient)
+  client.configure(orderStatesClient)
   return client
 }

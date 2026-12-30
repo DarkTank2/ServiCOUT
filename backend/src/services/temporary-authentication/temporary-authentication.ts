@@ -20,7 +20,7 @@ import {
   temporaryAuthenticationPath,
   temporaryAuthenticationMethods
 } from './temporary-authentication.shared'
-import { crudAllowedDataByTenant, grantBasicAccess } from '../../hooks'
+import { crudAllowedDataByTenant, disableEvents, grantBasicAccess } from '../../hooks'
 
 export * from './temporary-authentication.class'
 export * from './temporary-authentication.schema'
@@ -47,6 +47,7 @@ export const temporaryAuthentication = (app: Application) => {
       all: [
         grantBasicAccess(),
         crudAllowedDataByTenant(),
+        disableEvents(),
         schemaHooks.validateQuery(temporaryAuthenticationQueryValidator),
         schemaHooks.resolveQuery(temporaryAuthenticationQueryResolver)
       ],
